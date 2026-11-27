@@ -13,7 +13,7 @@ import { ColumnsType } from 'antd/es/table';
 import { BundleDrawer } from 'components';
 import dayjs from 'dayjs';
 import { useBundle } from 'hooks/useBundle';
-import { IBundle } from 'models';
+import { CLASS_TIME_FORMAT, IBundle } from 'models';
 import { useMemo, useState } from 'react';
 import { bundleTitle, isBundleActive } from 'utils';
 
@@ -44,34 +44,18 @@ export const Bundles = () => {
       )
     },
     {
-      title: 'Classes',
-      dataIndex: 'products',
-      key: 'products',
-      render: (products: IBundle['products'], record) => (
-        <Flex gap="small" wrap>
-          {products.map((el) => (
-            <Tag
-              color={dayjs(el.date_time).isAfter(dayjs()) ? 'blue' : 'default'}
-              variant="outlined"
-              key={`${record.id}-${el.id}`}
-            >
-              {el.name} - {dayjs(el.date_time).format('MM/DD')}
-            </Tag>
-          ))}
-        </Flex>
-      )
-    },
-    {
       title: 'Discount',
       dataIndex: 'discount',
       key: 'discount',
+      width: 90,
       render: (el) => `$${el}`
     },
     {
       dataIndex: 'id',
       key: 'actions',
+      width: 80,
       render: (id, record) => (
-        <Space onClick={(e) => e.stopPropagation()}>
+        <Space size={0} onClick={(e) => e.stopPropagation()}>
           <Button
             icon={<EditOutlined />}
             type="text"
@@ -109,10 +93,13 @@ export const Bundles = () => {
         rowKey={(line) => line.id}
         size="small"
         pagination={false}
-        onRow={(record) => ({
-          onClick: () => setEditing(record),
-          style: { cursor: 'pointer' }
-        })}
+        // Tap a row to see its classes; editing is on the pencil button
+        expandable={{
+          expandRowByClick: true,
+          showExpandColumn: false,
+          expandedRowRender: (record) => <BundleClasses bundle={record} />
+        }}
+        onRow={() => ({ style: { cursor: 'pointer' } })}
       />
       <BundleDrawer
         isOpen={creating || !!editing}
@@ -125,3 +112,23 @@ export const Bundles = () => {
     </Space>
   );
 };
+
+const BundleClasses = ({ bundle }: { bundle: IBundle }) => (
+  <Flex orientation="vertical" gap={4}>
+    {bundle.products.map((el) => {
+      const date = dayjs(el.date_time);
+      return (
+        <Flex key={el.id} gap="small" align="baseline" wrap>
+          <Typography.Text
+            type={date.isAfter(dayjs()) ? undefined : 'secondary'}
+            style={{ whiteSpace: 'nowrap' }}
+          >
+            {date.format(`ddd MM/DD ${CLASS_TIME_FORMAT}`)}
+          </Typography.Text>
+          <Typography.Text type="secondary">{el.name}</Typography.Text>
+          {el.is_canceled && <Tag color="red">canceled</Tag>}
+        </Flex>
+      );
+    })}
+  </Flex>
+);
