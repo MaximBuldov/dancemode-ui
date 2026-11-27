@@ -10,9 +10,10 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 import { useCategory } from 'hooks';
+import { useBundle } from 'hooks/useBundle';
 import { ICoupon, IDiscountType, IKeys } from 'models';
 import { userService } from 'services';
-import { generatePromoCode } from 'utils';
+import { bundleTitle, generatePromoCode, isBundleActive } from 'utils';
 
 const { Item } = Form;
 
@@ -36,6 +37,7 @@ export const CouponForm = ({
     queryKey: [IKeys.CUSTOMERS]
   });
   const cats = useCategory();
+  const bundles = useBundle();
 
   return (
     <Form<ICoupon>
@@ -54,7 +56,11 @@ export const CouponForm = ({
                 'YYYY-MM-DD'
               ),
               allowed_users: initialValues?.allowed_users?.map((el) => el.id),
-              used_by: initialValues?.used_by?.map((el) => el.id)
+              used_by: initialValues?.used_by?.map((el) => el.id),
+              allowed_cat: initialValues?.allowed_cat?.map((el) => el.id),
+              allowed_bundles: initialValues?.allowed_bundles?.map(
+                (el) => el.id
+              )
             }
           : {
               amount: 0
@@ -171,6 +177,29 @@ export const CouponForm = ({
             label: el.name
           }))}
           mode="multiple"
+        />
+      </Item>
+      <Item<ICoupon>
+        name="allowed_bundles"
+        style={style}
+        label="Allowed bundles"
+        tooltip="The coupon applies only when all classes of a selected bundle are in the cart"
+      >
+        <Select
+          loading={bundles.get.isLoading}
+          options={bundles.get.data
+            // Only upcoming bundles, plus the ones this coupon already has
+            ?.filter(
+              (el) =>
+                isBundleActive(el) ||
+                initialValues?.allowed_bundles?.some((b) => b.id === el.id)
+            )
+            .map((el) => ({
+              value: el.id,
+              label: `${bundleTitle(el)}${isBundleActive(el) ? '' : ' (past)'}`
+            }))}
+          mode="multiple"
+          optionFilterProp="label"
         />
       </Item>
       <Item name="description" label="Note" style={style}>

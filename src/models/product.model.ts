@@ -8,6 +8,7 @@ export interface IProduct {
   price: number;
   date_time: Date;
   is_canceled: boolean;
+  bundleId?: number | null;
   categories: ICategory[];
   stock_quantity: number;
   wait_list: { id: number; first_name: string; last_name: string }[];

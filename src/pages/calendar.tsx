@@ -1,11 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { App, Button, Empty, Space, Spin } from 'antd';
-import {
-  AddClassModal,
-  CreateBundleModal,
-  DayCard,
-  MonthStepper
-} from 'components';
+import { AddClassModal, BundleDrawer, DayCard, MonthStepper } from 'components';
 import dayjs from 'dayjs';
 import { useProducts } from 'hooks';
 import { IKeys } from 'models';
@@ -57,10 +52,10 @@ export const Calendar = () => {
           ))}
       </Space>
       {modal && <AddClassModal isOpen={modal} closeModal={onSuccess} />}
-      <CreateBundleModal
+      <BundleDrawer
         isOpen={bundleModal}
-        products={products.data}
-        closeModal={() => setBundleModal(false)}
+        month={month}
+        onClose={() => setBundleModal(false)}
       />
     </Spin>
   );

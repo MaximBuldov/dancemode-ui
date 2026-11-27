@@ -43,6 +43,10 @@ class CartStore {
     this.coupons.push(coupon);
   }
 
+  setCoupons(coupons: ICoupon[]) {
+    this.coupons = coupons;
+  }
+
   removeCoupon(id: number) {
     const index = this.coupons.findIndex((el) => el.id === id);
     if (index !== -1) {
@@ -90,6 +94,10 @@ class CartStore {
 
   get cartProductIds() {
     return this.data.map((el) => el.id);
+  }
+
+  get couponCodes() {
+    return this.coupons.map((el) => el.code);
   }
 
   private calculateTotal<T>(arr: T[], prop: keyof T) {

@@ -1,3 +1,4 @@
+import { IBundleSummary } from './bundle.model';
 import { ICategory } from './category.model';
 import { IRUser } from './user.model';
 
@@ -10,6 +11,7 @@ export interface ICoupon {
   description: string;
   date_expires: Date;
   allowed_cat: ICategory[];
+  allowed_bundles?: IBundleSummary[];
   used_by: IRUser[];
   allowed_users: IRUser[];
 }

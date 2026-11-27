@@ -10,6 +10,11 @@ class BundleService extends BaseService<IBundle, IBundleUpdate> {
     super('/bundle');
   }
 
+  createBundle = async (data: Omit<IBundleUpdate, 'id'>) => {
+    const res = await $api.post<IBundle>(ENDPOINT, data);
+    return res.data;
+  };
+
   async getProductsWithPrice(ids: number[]) {
     try {
       const res = await $api.post<IBundle[]>(`${ENDPOINT}/products`, { ids });

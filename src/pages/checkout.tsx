@@ -22,9 +22,17 @@ export const Checkout = () => {
   const [canPay] = useState(
     () => cartStore.count > 0 && cartStore.total >= MIN_CARD_TOTAL
   );
-  const { data, isPending, isSuccess } = useQuery({
-    queryFn: () => orderService.stripe(cartStore.total),
-    queryKey: [IKeys.STRIPE],
+  const { data, isPending, isSuccess, isError } = useQuery({
+    queryFn: async () => {
+      const res = await orderService.stripe(
+        cartStore.cartProductIds,
+        cartStore.couponCodes
+      );
+      // The amount to pay is computed by the server
+      cartStore.setTotal(res.total);
+      return res;
+    },
+    queryKey: [IKeys.STRIPE, cartStore.cartProductIds, cartStore.couponCodes],
     enabled: canPay
   });
 
@@ -38,7 +46,7 @@ export const Checkout = () => {
     [data?.clientSecret]
   );
 
-  if (!canPay) return <Navigate to={routes.CART} replace />;
+  if (!canPay || isError) return <Navigate to={routes.CART} replace />;
 
   return (
     <>

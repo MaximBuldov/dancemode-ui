@@ -22,7 +22,7 @@ export const useBundle = () => {
   });
 
   const create = useMutation({
-    mutationFn: bundleService.create,
+    mutationFn: bundleService.createBundle,
     onSuccess: (data) => {
       client.setQueryData(
         queryKey,
