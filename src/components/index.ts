@@ -4,7 +4,7 @@ export * from './cart-item';
 export * from './checkout-form';
 export * from './class-templates';
 export * from './coupon-description';
-export * from './create-bundle-modal';
+export * from './bundle-drawer';
 export * from './create-coupon';
 export * from './day-card';
 export * from './menu';

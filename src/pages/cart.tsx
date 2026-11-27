@@ -4,7 +4,7 @@ import {
   DollarOutlined
 } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Card, Col, Flex, Row, Typography } from 'antd';
+import { App, Button, Card, Col, Flex, Row, Typography } from 'antd';
 import { CartItem, Price, PromoCode, SuccessPage } from 'components';
 import { useCreateOrder } from 'hooks';
 import { observer } from 'mobx-react-lite';
@@ -12,15 +12,49 @@ import { IKeys, IPaymentMethod } from 'models';
 import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as routes from 'routes/consts';
-import { bundleService } from 'services';
+import { bundleService, couponService } from 'services';
 import { cartStore } from 'stores';
 
 export const Cart = observer(() => {
   const navigate = useNavigate();
+  const { message } = App.useApp();
+  const productIds = cartStore.cartProductIds;
   const bundles = useQuery({
-    queryKey: [IKeys.BUNDELS],
-    queryFn: () => bundleService.getProductsWithPrice(cartStore.cartProductIds)
+    queryKey: [IKeys.BUNDELS, 'cart', productIds],
+    queryFn: () => bundleService.getProductsWithPrice(productIds)
   });
+
+  // Re-check applied coupons whenever the cart content changes: a coupon may
+  // stop applying (e.g. a class of its bundle was removed) or change amount.
+  useEffect(() => {
+    const applied = cartStore.coupons;
+    if (!applied.length) return;
+    if (!productIds.length) {
+      cartStore.setCoupons([]);
+      return;
+    }
+
+    let cancelled = false;
+    Promise.all(
+      applied.map((c) =>
+        couponService.validate(c.code, productIds).catch(() => null)
+      )
+    ).then((results) => {
+      if (cancelled) return;
+      const kept = results.flatMap((res, i) => {
+        if (res?.valid) return [res.coupon];
+        message.warning(
+          `Coupon "${applied[i].code}" was removed: ${res?.message ?? 'it is no longer valid'}`
+        );
+        return [];
+      });
+      cartStore.setCoupons(kept);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productIds.join(',')]);
 
   useEffect(() => {
     if (bundles.isSuccess && bundles.data.length > 0) {
@@ -50,10 +84,7 @@ export const Cart = observer(() => {
       ),
     [bundles.data]
   );
-  const totalMinusCoupons = useMemo(
-    () => (result?.total || 0) - cartStore.couponsTotal,
-    [result?.total]
-  );
+  const totalMinusCoupons = (result?.total || 0) - cartStore.couponsTotal;
   const isTotalZero = totalMinusCoupons === 0;
   const order = useCreateOrder({
     onSuccess: () => cartStore.clear(),
@@ -71,7 +102,6 @@ export const Cart = observer(() => {
             <Button
               onClick={() => {
                 cartStore.clear();
-                bundles.refetch();
               }}
               danger
               type="text"

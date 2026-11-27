@@ -1,3 +1,4 @@
+export * from './bundle-title';
 export * from './auth';
 export * from './error-catch';
 export * from './generate-coupon';

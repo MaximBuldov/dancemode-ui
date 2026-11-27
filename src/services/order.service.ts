@@ -83,9 +83,13 @@ class OrderService {
     }
   }
 
-  async stripe(total: number) {
+  async stripe(products: number[], coupons: string[]) {
     try {
-      const res = await $api.post('/orders/intent', { total });
+      const res = await $api.post<{
+        paymentIntentId: string;
+        clientSecret: string;
+        total: number;
+      }>('/orders/intent', { products, coupons });
       return res.data;
     } catch (error) {
       throw error;
