@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   Button,
+  Checkbox,
   Form,
   FormInstance,
   Input,
@@ -38,6 +39,7 @@ export const CouponForm = ({
   });
   const cats = useCategory();
   const bundles = useBundle();
+  const allowedUsers = Form.useWatch('allowed_users', form);
 
   return (
     <Form<ICoupon>
@@ -134,6 +136,16 @@ export const CouponForm = ({
           </select>
         )}
       </Item>
+      {!allowedUsers?.length && (
+        <Item<ICoupon>
+          name="notify_all"
+          valuePropName="checked"
+          style={style}
+          extra="Public coupon: email the code to every student when saving"
+        >
+          <Checkbox>Notify all students</Checkbox>
+        </Item>
+      )}
       {initialValues && (
         <Item<ICoupon> name="used_by" label="Used by" style={style}>
           {usersApi.isPending ? (

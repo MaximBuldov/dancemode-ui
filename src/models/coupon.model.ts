@@ -14,6 +14,8 @@ export interface ICoupon {
   allowed_bundles?: IBundleSummary[];
   used_by: IRUser[];
   allowed_users: IRUser[];
+  /** Write-only: email the coupon to every student (public coupons) */
+  notify_all?: boolean;
 }
 
 export enum IDiscountType {
