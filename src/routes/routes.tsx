@@ -1,3 +1,4 @@
+import { Skeleton } from 'antd';
 import {
   AllCoupons,
   Bundles,
@@ -16,6 +17,7 @@ import {
   SettingsPage,
   Students
 } from 'pages';
+import { lazy, Suspense } from 'react';
 
 import {
   BUNDLES,
@@ -33,8 +35,14 @@ import {
   RESET_PASSWORD,
   SETTINGS,
   SIGN_UP,
+  STATS,
   STUDENTS
 } from './consts';
+
+// Charts are heavy and admin-only, so they load on first visit to the page
+const Stats = lazy(() =>
+  import('pages/stats').then((module) => ({ default: module.Stats }))
+);
 
 interface IRoute {
   path: string;
@@ -69,6 +77,14 @@ export const adminRoutes: IRoute[] = [
   {
     path: BUNDLES,
     element: <Bundles />
+  },
+  {
+    path: STATS,
+    element: (
+      <Suspense fallback={<Skeleton active />}>
+        <Stats />
+      </Suspense>
+    )
   }
 ];
 

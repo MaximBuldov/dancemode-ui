@@ -5,5 +5,6 @@ export * from './order-product.service';
 export * from './order.service';
 export * from './product.service';
 export * from './settings.service';
+export * from './stats.service';
 export * from './template.service';
 export * from './user.service';

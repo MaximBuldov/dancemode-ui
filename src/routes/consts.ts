@@ -14,3 +14,4 @@ export const MY_COUPONS = '/my-coupons';
 export const RESET_PASSWORD = '/reset-password/:token';
 export const SETTINGS = '/settings';
 export const BUNDLES = '/bundles';
+export const STATS = '/stats';

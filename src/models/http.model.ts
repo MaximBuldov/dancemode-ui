@@ -16,7 +16,8 @@ export enum IKeys {
   TEMPLATES = 'template',
   BUNDELS = 'bundels',
   CATEGORY = 'category',
-  SETTING = 'setting'
+  SETTING = 'setting',
+  STATS = 'stats'
 }
 
 export enum SecureStore {

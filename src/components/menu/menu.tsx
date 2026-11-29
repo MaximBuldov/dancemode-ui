@@ -35,6 +35,10 @@ const adminItems = [
     icon: '👯‍♀️'
   },
   {
+    label: 'stats',
+    icon: '📊'
+  },
+  {
     label: 'orders',
     icon: '💵'
   },
